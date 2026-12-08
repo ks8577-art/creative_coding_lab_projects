@@ -1,13 +1,94 @@
 <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <title>Karanjot's Creative Coding Lab</title>
-  </head>
-  <body style="background:#000;color:#fff;font-family:sans-serif;padding:40px">
-    <h1>Creative Coding Lab Projects</h1>
-    <ul>
-      <li><a href="project-a/" style="color:#6fe000">Project A: Space Shooter</a></li>
-    </ul>
-  </body>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>TRS v0.3</title>
+  <script src="https://cdn.jsdelivr.net/npm/p5@1.11.1/lib/p5.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/p5@1.11.1/lib/addons/p5.sound.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js"></script>
+  <style>
+    :root { --sys: #33ff33; }   /* system color, changes with corruption */
+    body { margin: 0; background: #000; overflow: hidden; font-family: "Courier New", monospace; color: var(--sys); }
+    canvas { position: fixed; top: 0; left: 0; z-index: 0; }
+
+    /* main text area for each scene */
+    #ui { position: fixed; inset: 0; z-index: 2; display: flex; flex-direction: column;
+          align-items: center; justify-content: center; text-align: center; font-size: 22px;
+          pointer-events: none; }
+    #ui * { pointer-events: auto; }
+    #ui > div { margin: 4px 0; }
+
+    /* spoken lines show here */
+    #caption { position: fixed; bottom: 40px; width: 100%; text-align: center; z-index: 6;
+               font-size: 20px; opacity: 0.85; pointer-events: none; }
+
+    /* attack text */
+    #alert { position: fixed; inset: 0; z-index: 5; display: none; align-items: center;
+             justify-content: center; font-size: 64px; letter-spacing: 10px; color: #ff2a2a;
+             pointer-events: none; text-align: center; text-shadow: 0 0 20px #f00; }
+
+    #logo { position: fixed; top: 16px; left: 20px; z-index: 3; font-weight: bold;
+            color: var(--sys); user-select: none; cursor: default; }
+    #archBtn { position: fixed; top: 44px; left: 20px; z-index: 3; display: none;
+               font-size: 13px; margin: 0; padding: 4px 10px; }
+    #hud  { position: fixed; top: 16px; right: 20px; z-index: 3; width: 260px; font-size: 13px;
+            display: none; }
+    #bar  { height: 8px; border: 1px solid var(--sys); margin-top: 4px; }
+    #barFill { height: 100%; width: 100%; background: var(--sys); }
+    #mods { margin-top: 6px; opacity: 0.8; }
+    #emo  { color: #ff2a2a; visibility: hidden; margin-top: 6px; font-weight: bold; }
+
+    input  { background: #000; color: var(--sys); border: 1px solid var(--sys); font: inherit;
+             padding: 6px 10px; text-align: center; outline: none; margin-top: 16px; }
+    button { background: #000; color: var(--sys); border: 1px solid var(--sys); font: inherit;
+             padding: 6px 14px; cursor: pointer; margin: 18px 8px 0 8px; }
+    button:hover { background: var(--sys); color: #000; }
+    .faint  { opacity: 0.35; font-size: 16px; margin-top: 30px; }
+    .hidden { color: #000; margin-top: 90px; }
+    .big    { font-size: 42px; letter-spacing: 6px; }
+    .red    { color: #ff2a2a; }
+    .dim    { opacity: 0.5; font-size: 16px; }
+    ::selection { background: var(--sys); color: #000; }
+
+    /* repair hub */
+    .panel { width: 660px; max-width: 90vw; text-align: left; }
+    .head  { font-size: 14px; letter-spacing: 3px; opacity: 0.8; margin-bottom: 14px; }
+    .mod   { display: flex; justify-content: space-between; padding: 7px 0;
+             border-bottom: 1px dashed rgba(255,255,255,0.15); font-size: 19px; }
+    .dmg   { color: #ff2a2a; animation: blink 1s steps(2) infinite; }
+    .lock  { opacity: 0.35; }
+    .notice { color: #ffcc33; font-size: 15px; margin-top: 18px; }
+    .msghead { color: #7fa7c9; font-size: 13px; letter-spacing: 3px; margin-top: 26px; }
+    .msg   { color: #cfe8ff; font-size: 18px; margin-top: 6px; text-shadow: 0 0 8px rgba(150,200,255,0.4); }
+    @keyframes blink { 50% { opacity: 0.3; } }
+
+    /* archive overlay */
+    #archive { position: fixed; inset: 0; z-index: 6; background: #000; display: none;
+               flex-direction: column; align-items: center; justify-content: center; }
+    #archive .row { display: flex; justify-content: space-between; align-items: center; width: 660px;
+                    max-width: 90vw; padding: 6px 0; border-bottom: 1px dashed rgba(255,255,255,0.15);
+                    font-size: 17px; }
+    #archive .row button { margin: 0; font-size: 14px; }
+    #archive .locked { opacity: 0.35; }
+  </style>
+</head>
+<body>
+  <div id="logo">TRS</div>
+  <button id="archBtn">[ ARCHIVE ]</button>
+  <div id="hud">SYSTEM INTEGRITY <span id="pct">100%</span>
+    <div id="bar"><div id="barFill"></div></div>
+    <div id="mods">MODULES REPAIRED 0/4</div>
+    <div id="faceStat" style="margin-top:6px">SUBJECT: SCANNING...</div>
+    <div id="emo">EMOTION DETECTED</div>
+  </div>
+  <div id="ui"></div>
+  <div id="caption"></div>
+  <div id="alert"></div>
+  <div id="archive"></div>
+
+  <script src="story.js"></script>
+  <script src="face.js"></script>
+  <script src="voice.js"></script>
+  <script src="sketch.js"></script>
+</body>
 </html>

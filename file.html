@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>recovered_file</title>
+  <style>
+    body { margin: 0; background: #0b0b0d; color: #d8dde3; font-family: Helvetica, Arial, sans-serif; }
+    #top { background: #6e0d12; color: #f3d6d6; padding: 14px 30px; font-family: "Courier New", monospace;
+           font-size: 14px; letter-spacing: 3px; position: sticky; top: 0; z-index: 2; }
+    #box { max-width: 760px; margin: 0 auto; padding: 50px 30px 120px; position: relative; }
+    p { font-size: 19px; line-height: 1.65; margin: 0 0 18px 0; }
+    figure { margin: 0 0 26px 0; }
+    figure img { width: 100%; display: block; border: 1px solid #333; }
+    figure.small img { width: 260px; border: none; }
+    figcaption { font-size: 13px; color: #8a9099; margin-top: 6px; font-family: "Courier New", monospace; }
+
+    .subject { display: flex; gap: 22px; border-top: 1px solid #2a2a30; padding: 22px 0; }
+    .photo { position: relative; width: 150px; height: 150px; flex: none; overflow: hidden; }
+    .photo img { width: 100%; height: 100%; filter: grayscale(1) contrast(1.5) brightness(0.8); }
+    .photo .bar { position: absolute; left: 0; right: 0; top: 47%; height: 14%; background: #000; }
+    .photo .scan { position: absolute; inset: 0;
+                   background: repeating-linear-gradient(0deg, rgba(0,0,0,.35) 0 2px, transparent 2px 4px); }
+    .subject h3 { margin: 0 0 6px 0; font-family: "Courier New", monospace; letter-spacing: 2px; font-size: 16px; }
+    .status { color: #e23b3b; font-family: "Courier New", monospace; font-size: 13px; letter-spacing: 2px; }
+    .subject p { font-size: 17px; margin-top: 8px; }
+
+    .stamp { display: inline-block; margin-top: 30px; border: 4px solid #c4161c; color: #c4161c;
+             padding: 6px 18px; font-size: 34px; font-weight: 900; letter-spacing: 6px;
+             transform: rotate(-8deg); opacity: 0.85; font-family: "Courier New", monospace; }
+    .end { opacity: 0.3; font-size: 13px; margin-top: 70px; font-family: "Courier New", monospace; }
+    body.flick #box { opacity: 0.82; transform: translateX(2px); }
+    .ink { color: #0b0b0d; }   /* same color as the page: only visible when highlighted */
+    ::selection { background: #c4161c; color: #fff; }
+
+    /* split-second creature flash */
+    #flash { position: fixed; inset: 0; z-index: 10; background: #000; display: none;
+             align-items: center; justify-content: center; }
+    #flash .sq { position: relative; height: 100vh; width: 100vh; }
+    #flash img { width: 100%; height: 100%; filter: contrast(1.3); }
+    #flash .tint { position: absolute; inset: 0; background: rgba(160,0,0,0.2); mix-blend-mode: multiply; }
+    #flash .eye { position: absolute; width: 10%; height: 6%; background: #000; border-radius: 50%;
+                  top: 50.4%; }
+    #flash .eye.l { left: 31.4%; }
+    #flash .eye.r { left: 58.6%; }
+  </style>
+</head>
+<body>
+  <div id="top">RECOVERED FILE</div>
+  <div id="box"></div>
+  <div id="flash"><div class="sq"><img id="flashImg"><div class="tint"></div></div></div>
+
+  <script src="story.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get("f");
+    const file = FILES[id];
+    const box = document.getElementById("box");
+
+    // the name the player typed at the start (used for hidden hints)
+    let pname = "";
+    try { pname = localStorage.getItem("trs_name") || ""; } catch (e) {}
+    function fillName(text) {
+      return text.split("[name]").join(pname.toUpperCase() || "\u2588\u2588\u2588\u2588")
+                 .split("[initial]").join(pname ? pname[0].toUpperCase() : "\u2588");
+    }
+
+    if (file && file.unlock !== "never") {
+      document.title = "F" + id + " // recovered";
+      document.getElementById("top").textContent = "F" + id + " // " + file.title;
+      let html = "";
+      for (let i = 0; i < file.blocks.length; i++) {
+        let b = file.blocks[i];
+        if (b.type === "p") html += "<p" + (b.flash ? ' class="flashme"' : "") + ">" + fillName(b.text) + "</p>";
+        if (b.type === "img") {
+          html += '<figure class="' + (b.small ? "small" : "") + '"><img src="' + b.src + '">' +
+                  (b.caption ? "<figcaption>" + b.caption + "</figcaption>" : "") + "</figure>";
+        }
+        if (b.type === "subject") {
+          html += '<div class="subject"><div class="photo"><img src="' + b.img + '">' +
+                  '<div class="bar"></div><div class="scan"></div></div>' +
+                  "<div><h3>" + b.name + '</h3><div class="status">STATUS: ' + b.status + "</div>" +
+                  "<p>" + b.text + "</p></div></div>";
+        }
+        if (b.type === "stamp") html += '<div class="stamp">' + b.text + "</div>";
+      }
+      html += '<div class="end">[ end of file. the system is waiting. ]</div>';
+      box.innerHTML = html;
+    } else {
+      document.title = "F?? // corrupted";
+      box.innerHTML = "<p>FILE CORRUPTED</p>";
+    }
+
+    // split-second creature flashes when a "flash" line scrolls into view
+    const FLASH_FACES = ["creature1", "creature2", "creature3", "creature4", "creature5", "creature6", "creature7", "creature8", "creature9"];
+    // load the images first so the flash isn't blank
+    for (let i = 0; i < FLASH_FACES.length; i++) new Image().src = "assets/" + FLASH_FACES[i] + ".jpg";
+
+    function flashOnce(delay) {
+      setTimeout(function () {
+        let face = FLASH_FACES[Math.floor(Math.random() * FLASH_FACES.length)];
+        document.getElementById("flashImg").src = "assets/" + face + ".jpg";
+        let f = document.getElementById("flash");
+        f.style.display = "flex";
+        setTimeout(function () { f.style.display = "none"; }, 50); // a frame or two
+      }, delay);
+    }
+
+    let flashLines = document.querySelectorAll(".flashme");
+    if (flashLines.length > 0) {
+      let observer = new IntersectionObserver(function (entries) {
+        for (let i = 0; i < entries.length; i++) {
+          if (entries[i].isIntersecting) {
+            flashOnce(1200);
+            flashOnce(1400);
+          }
+        }
+      }, { threshold: 1 });
+      for (let i = 0; i < flashLines.length; i++) observer.observe(flashLines[i]);
+    }
+
+    // small random flicker
+    setInterval(function () {
+      document.body.classList.toggle("flick", Math.random() < 0.08);
+    }, 120);
+  </script>
+</body>
+</html>
