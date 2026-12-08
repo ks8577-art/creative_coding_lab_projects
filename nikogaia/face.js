@@ -13,6 +13,9 @@ function setupFace() {
   video = createCapture(VIDEO);
   video.size(320, 240);
   video.hide();
+  video.elt.muted = true;
+  video.elt.setAttribute("playsinline", "");
+  setTimeout(function () { video.elt.play().catch(function () {}); }, 500);
   loadFaceModels();
 }
 
@@ -30,6 +33,7 @@ async function loadFaceModels() {
 // call this every frame from draw
 async function updateFace() {
   if (!modelReady || faceBusy) return;
+  if (video.elt.readyState < 2) return; // camera not giving frames yet
   faceBusy = true;
   try {
     let result = await faceapi

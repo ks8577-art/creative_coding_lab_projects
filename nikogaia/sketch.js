@@ -56,6 +56,7 @@ let birdTimer = 0;
 
 let drone = null;
 let typeJob = 0;
+let showCam = false;
 
 const EMOTION_LINES = ["felt that.", "careful.", "again?", "closer. when you do that.", "keep it in."];
 
@@ -197,6 +198,9 @@ function say(lines, onDone) {
 function draw() {
   updateFace();
   updateDrone();
+  // keep the camera image moving. press V to see what the camera sees
+  if (showCam) image(video, 20, height - 200, 240, 180);
+  else image(video, 0, 0, 1, 1);
 
   // the park ending draws on top of itself, so no background
   if (scene === "park") {
@@ -945,6 +949,8 @@ function endAttack(won) {
 
 // any key during "don't move" = fail
 function keyPressed() {
+  let typing = document.activeElement && document.activeElement.tagName === "INPUT";
+  if ((key === "v" || key === "V") && !typing && !attack) showCam = !showCam;
   if (attack && attack.type === "still" && millis() - attack.start > 1500) {
     endAttack(false);
   }
