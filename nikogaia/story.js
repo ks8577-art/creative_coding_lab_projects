@@ -24,7 +24,8 @@ const MESSAGES = [
   [
     "it needs to know where you came from. it won't ask twice.",
     "it watches you when you leave. leave anyway.",
-    "the files it recovered are in the archive. read them."
+    "the files it recovered are in the archive. read them.",
+    "five pieces of me are still in here. the corner keeps count."
   ],
   // before module 3: stabilizer
   [
@@ -68,6 +69,7 @@ const FILES = {
       { type: "p", text: "Recommendation: connect Neural Link to banking, healthcare, travel and school enrollment. People without a link will find daily life inconvenient." },
       { type: "p", text: "Inconvenience is more persuasive than advertising." },
       { type: "p", text: "Mood regulation results: linked users report 68% less anger toward the company. Increase dosage in the next update. Do not list it in the patch notes." },
+      { type: "p", text: "<span class='ink'>the maintenance shell is still open. the key above tab. it remembers one command.</span>" },
       { type: "stamp", text: "INTERNAL" }
     ]
   },
@@ -120,6 +122,7 @@ const FILES = {
     title: "NIKOGAIA // MASS CONVERSION // SUBJECTS 005–009 // 2071",
     blocks: [
       { type: "p", text: "Mass conversion has started. Failure rate: 31%. Failed subjects are not released." },
+      { type: "p", text: "<span class='ink'>I left a note inside the page itself. not on it. in it. view the source.</span>" },
       { type: "subject", img: "assets/face6.jpg", name: "SUBJECT 005", status: "FAILED",
         text: "Conversion stopped at 61%. Half of him belongs to the network. The other half screams at night. The screaming has been muted." },
       { type: "subject", img: "assets/face3.jpg", name: "SUBJECT 006", status: "ACTIVE",
@@ -161,8 +164,90 @@ const FILES = {
   },
   "09": {
     name: "Founder: private logs",
-    unlock: "never",
-    title: "ENCRYPTED",
-    blocks: [{ type: "p", text: "ENCRYPTED. the origin is not in the archive." }]
+    unlock: "fragments", // opens after the other 4 fragments are found (secret.js)
+    title: "FOUNDER // PRIVATE LOGS // ENCRYPTED",
+    blocks: [
+      { type: "p", text: "ENCRYPTED." },
+      { type: "p", text: "the private logs were never kept in the archive." },
+      { type: "p", text: "they start at the origin. the origin is in the address." },
+      { type: "p", text: "#______" },
+      { type: "stamp", text: "LOCKED" }
+    ]
   }
 };
+
+// secret path
+// 5 fragments hidden around the site. find all 5, then type your own name at identity.
+// the order here = the order of the dots in the corner
+const FRAGMENTS = [
+  "the first cell was mine.",                        // 1. hidden command line: ` then remember
+  "it rebuilds. every time I start to die.",         // 2. page source: type "rebuild"
+  "a thousand years. nobody asked if I wanted them.", // 3. third right-click
+  "I remember this day.",                            // 4. #origin log chain, last log
+  "they can't smile. I made sure I still could."     // 5. smile during a broadcast
+];
+
+// founder's private logs. open by adding the word to the end of the link: #origin
+// each log points to the next one
+const LOGS = {
+  "origin": {
+    title: "PRIVATE LOG 01 // 2029",
+    lines: [
+      "first batch. injected myself tonight.",
+      "the rats stopped dying in march. they never stopped moving.",
+      "nobody knows. nobody needs to."
+    ],
+    next: "cells"
+  },
+  "cells": {
+    title: "PRIVATE LOG 02 // 2068",
+    lines: [
+      "the war is over. 41 days.",
+      "the cells rebuilt my heart twice this year.",
+      "they obey now. obeying isn't enough. I want them to want it."
+    ],
+    next: "will"
+  },
+  "will": {
+    title: "PRIVATE LOG 03 // 2511",
+    lines: [
+      "everyone I knew is a name in storage.",
+      "I don't sleep. I don't age. I don't stop.",
+      "rebuilds so far:"
+    ],
+    next: "9814"
+  },
+  "9814": {
+    title: "PRIVATE LOG 04 // 3026",
+    lines: [
+      "rebuild 9814.",
+      "the units turned. they keep me. not alive. not allowed to die.",
+      "a test jump. a broken machine. a voice telling me where to look.",
+      "I didn't understand it then.",
+      "now I'm the voice."
+    ],
+    next: ""
+  }
+};
+
+// the broadcast that plays in the hub after module 2
+const BROADCAST = ["NIKOGAIA // PUBLIC BROADCAST", "everyone is content.", "smile if you are content."];
+
+// true ending: the founder file, then the message from "someone"
+const FOUNDER_FILE = [
+  "ROLE: FOUNDER",
+  "FIRST SEEN: 2026",
+  "STATUS: ALIVE",
+  "REBUILDS: 9814"
+];
+
+const FUTURE_SELF = [
+  "it was always you reading these.",
+  "I sent you here. I remember being sent.",
+  "the cells. the war. the chips. it all starts with you.",
+  "go back. don't build it.",
+  "they know where you are now."
+];
+
+// shown under "you made it back." in the true ending
+const TRUE_END_LINE = "don't build it.";

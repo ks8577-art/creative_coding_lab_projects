@@ -90,6 +90,29 @@
       box.innerHTML = "<p>FILE CORRUPTED</p>";
     }
 
+    // the founder's logs also open here if the player adds #origin to this tab's link
+    function checkHash() {
+      let key = location.hash.slice(1).toLowerCase();
+      if (!LOGS[key]) return;
+      // only once F09 is open in the game tab
+      let game = window.opener;
+      if (!game || game.closed || !game.f09Open || !game.f09Open()) return;
+      let log = LOGS[key];
+      document.title = "log // recovered";
+      document.getElementById("top").textContent = log.title;
+      let html = "";
+      for (let i = 0; i < log.lines.length; i++) html += "<p>" + log.lines[i] + "</p>";
+      if (log.next) html += '<p style="opacity:0.35">#' + log.next + "</p>";
+      box.innerHTML = html;
+      window.scrollTo(0, 0);
+      // the last log counts as a fragment back in the game tab
+      if (key === "9814" && window.opener && !window.opener.closed && window.opener.findFragment) {
+        window.opener.findFragment(3);
+      }
+    }
+    window.addEventListener("hashchange", checkHash);
+    checkHash();
+
     // split-second creature flashes when a "flash" line scrolls into view
     const FLASH_FACES = ["creature1", "creature2", "creature3", "creature4", "creature5", "creature6", "creature7", "creature8", "creature9"];
     // load the images first so the flash isn't blank

@@ -76,6 +76,7 @@ function setup() {
   el("archBtn").addEventListener("click", openArchive);
   document.addEventListener("visibilitychange", tabChanged);
   setCorruption(0);
+  setupSecret();
   goTo("start");
 }
 
@@ -229,6 +230,9 @@ function draw() {
   updateEmotionFX();
   drawNoiseBars(corruption * 2 + (showingEmotion() ? 10 : 0));
   glitchUI();
+  updateBroadcast();
+  drawFragmentDots();
+  drawCommandHint();
   if (scene === "jump") drawJump();
 
   // random NikoGaia logo flashes once things get corrupted
@@ -382,6 +386,7 @@ function enterHub() {
       goTo(MODULE_SCENES[stage]);
     });
     onClick("hubArch", openArchive);
+    setTimeout(maybeBroadcast, 2500);
   });
 }
 
@@ -531,6 +536,8 @@ function enterIdentity() {
           addUI('<input id="codeInput" maxlength="30"><div><button id="idArch">[ archive ]</button></div>');
           onClick("idArch", openArchive);
           onEnter("codeInput", checkCode);
+          // only with all 5 fragments found
+          if (allFound()) setTimeout(function () { whisper("or say who you are."); }, 1500);
         });
       });
     }, 180);
@@ -540,6 +547,16 @@ function enterIdentity() {
 function checkCode(text) {
   if (scene !== "identity") return;
   let answer = text.toLowerCase();
+  // secret: your own name, but only with all 5 fragments
+  if (answer === playerName.toLowerCase()) {
+    if (allFound()) {
+      startTrueEnding();
+    } else {
+      el("codeInput").value = "";
+      sayLine("not all of you. not yet.", "glitch");
+    }
+    return;
+  }
   if (answer === "wake") {
     scene = "identityDone";
     stage = 4;
@@ -701,7 +718,16 @@ function drawPark() {
       "font-family:'Courier New',monospace;font-size:30px;letter-spacing:4px;color:#fff;" +
       "text-shadow:0 0 12px rgba(0,0,0,0.6);transition:opacity 4s;";
     document.body.appendChild(d);
-    setTimeout(function () { typeText(d, "you made it back.", 90, typeJob, function () {}); }, 1500);
+    setTimeout(function () {
+      typeText(d, "you made it back.", 90, typeJob, function () {
+        // true ending only: one more line underneath
+        if (!trueEnd) return;
+        let d2 = document.createElement("div");
+        d2.style.cssText = "font-size:18px;opacity:0.7;margin-top:14px;";
+        d.appendChild(d2);
+        setTimeout(function () { typeText(d2, TRUE_END_LINE, 120, typeJob, function () {}); }, 2500);
+      });
+    }, 1500);
   }
   if (t > 38000 && el("endText")) el("endText").style.opacity = 0;
 
@@ -821,7 +847,7 @@ function openArchive() {
     let f = FILES[id];
     if (unlocked[id]) {
       html += '<div class="row"><span>F' + id + "  " + f.name + '</span><button data-file="' + id + '">[ open ]</button></div>';
-    } else if (f.unlock === "never") {
+    } else if (f.unlock === "never" || f.unlock === "fragments") {
       html += '<div class="row locked"><span>F' + id + "  ██████████</span><span>[ ENCRYPTED ]</span></div>";
     } else {
       html += '<div class="row locked"><span>F' + id + "  ██████████████</span><span>[ LOCKED ]</span></div>";
@@ -1130,8 +1156,11 @@ function drawVignette() {
   );
   g.addColorStop(0, "rgba(0,0,0,0)");
   g.addColorStop(1, "rgba(130,0,10," + strength + ")");
+  // save and restore so the gradient doesn't stay as the fill color for later shapes
+  drawingContext.save();
   drawingContext.fillStyle = g;
   drawingContext.fillRect(0, 0, width, height);
+  drawingContext.restore();
 }
 
 function drawScanlines() {
