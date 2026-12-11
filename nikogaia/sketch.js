@@ -125,6 +125,7 @@ function goTo(name) {
   sceneStart = millis();
   showCaption("");
   if (name === "start") enterStart();
+  if (name === "briefing") enterBriefing();
   if (name === "intro") enterIntro();
   if (name === "boot") enterBoot();
   if (name === "hub") enterHub();
@@ -271,7 +272,31 @@ function enterStart() {
   onClick("startBtn", function () {
     userStartAudio();
     startDrone();
-    goTo("intro");
+    goTo("briefing");
+  });
+}
+
+// test briefing. the player has to tick "I understand" before the jump
+function enterBriefing() {
+  setUI('<div class="panel" id="brief" style="text-align:left;max-width:720px"></div>');
+  let lines = [];
+  for (let i = 0; i < BRIEFING.length; i++) {
+    let cls = i === 0 ? "head" : "bline";
+    lines.push({ text: BRIEFING[i], cls: cls, speed: 22, pause: 450 });
+  }
+  typeLines(el("brief"), lines, function () {
+    if (scene !== "briefing") return;
+    addUI('<label style="display:block;margin-top:22px;cursor:pointer">' +
+          '<input type="checkbox" id="agreeBox" style="width:auto;margin:0 10px 0 0;vertical-align:middle"> I understand.</label>' +
+          '<button id="testBtn" disabled style="opacity:0.3">[ start the test ]</button>');
+    el("agreeBox").addEventListener("change", function () {
+      el("testBtn").disabled = !this.checked;
+      el("testBtn").style.opacity = this.checked ? 1 : 0.3;
+    });
+    onClick("testBtn", function () {
+      if (!el("agreeBox").checked) return;
+      goTo("intro");
+    });
   });
 }
 
@@ -280,7 +305,8 @@ function enterIntro() {
   setUI("");
   let lines = [];
   for (let i = 0; i < OPENING.length; i++) {
-    lines.push({ text: OPENING[i], voice: i >= 4, speed: 45, pause: 600 });
+    let t = OPENING[i].replace("[now]", nowText());
+    lines.push({ text: t, voice: i >= 4, speed: 45, pause: 600 });
   }
   typeLines(el("ui"), lines, function () {
     // the jump goes wrong
@@ -294,6 +320,26 @@ function enterIntro() {
         setTimeout(function () { goTo("boot"); }, 1200);
       });
     }, 1200);
+  });
+}
+
+// the real date and time, like "DECEMBER 11, 2026. 16:37."
+function nowText() {
+  let months = ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY",
+                "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"];
+  let d = new Date();
+  return months[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear() + ". " +
+         nf(d.getHours(), 2) + ":" + nf(d.getMinutes(), 2) + ".";
+}
+
+// [ back to hub ] button inside a module, so players can reread the hub message
+function addBackButton() {
+  addUI('<div><button id="backBtn">[ back to hub ]</button></div>');
+  onClick("backBtn", function () {
+    if (attack) return;
+    el("logo").style.opacity = 1;
+    document.title = "TRS v0.3";
+    goTo("hub");
   });
 }
 
@@ -407,6 +453,7 @@ function enterPower() {
   say([{ text: "NO POWER", cls: "big", voice: false }, "no power. dark in here."], function () {
     if (scene !== "power") return;
     addUI('<div class="faint">light. only what\'s chosen.</div><div class="hidden">behind the logo</div>');
+    addBackButton();
   });
 }
 
@@ -428,13 +475,15 @@ function enterCoords() {
     if (scene !== "coords") return;
     addUI('<input id="yearInput" maxlength="4" placeholder="____">' +
           '<div class="faint">leave. come back. the tab remembers.</div>');
+    addBackButton();
     onEnter("yearInput", function (text) {
       if (scene !== "coords") return;
-      if (text === "2026") {
+      let year = String(new Date().getFullYear()); // the year in the opening
+      if (text === year) {
         scene = "coordsDone";
         document.title = "TRS v0.3";
         setUI("");
-        say([{ text: "COORDINATES LOCKED", cls: "big", voice: false }, "2026. a quiet year. opening files. they aren't for you."], function () {
+        say([{ text: "COORDINATES LOCKED", cls: "big", voice: false }, year + ". a quiet year. opening files. they aren't for you."], function () {
           moduleDone("coords");
         });
       } else {
@@ -448,12 +497,12 @@ function enterCoords() {
 // the tab title changes when the player leaves the tab
 function tabChanged() {
   if (document.hidden) {
-    if (scene === "coords") document.title = "...2026...";
-    else if (scene !== "start" && scene !== "intro") document.title = "come back.";
+    if (scene === "coords") document.title = "..." + new Date().getFullYear() + "...";
+    else if (scene !== "start" && scene !== "briefing" && scene !== "intro") document.title = "come back.";
   } else {
     if (scene !== "coords") {
       // hint: sometimes it greets you like it knows you
-      if (random() < 0.3 && scene !== "start" && scene !== "intro") {
+      if (random() < 0.3 && scene !== "start" && scene !== "briefing" && scene !== "intro") {
         document.title = "welcome back.";
         setTimeout(function () { document.title = "TRS v0.3"; }, 1200);
       } else {
@@ -471,6 +520,7 @@ function enterStab() {
   say(["shaking. not the signal."], function () {
     if (scene !== "stab") return;
     addUI('<div id="stabText" style="margin-top:20px">stability 0%</div><div class="faint">feel nothing.</div>');
+    addBackButton();
   });
 }
 
@@ -535,6 +585,7 @@ function enterIdentity() {
           if (scene !== "identity") return;
           addUI('<input id="codeInput" maxlength="30"><div><button id="idArch">[ archive ]</button></div>');
           onClick("idArch", openArchive);
+          addBackButton();
           onEnter("codeInput", checkCode);
           // only with all 5 fragments found
           if (allFound()) setTimeout(function () { whisper("or say who you are."); }, 1500);
@@ -719,14 +770,7 @@ function drawPark() {
       "text-shadow:0 0 12px rgba(0,0,0,0.6);transition:opacity 4s;";
     document.body.appendChild(d);
     setTimeout(function () {
-      typeText(d, "you made it back.", 90, typeJob, function () {
-        // true ending only: one more line underneath
-        if (!trueEnd) return;
-        let d2 = document.createElement("div");
-        d2.style.cssText = "font-size:18px;opacity:0.7;margin-top:14px;";
-        d.appendChild(d2);
-        setTimeout(function () { typeText(d2, TRUE_END_LINE, 120, typeJob, function () {}); }, 2500);
-      });
+      typeText(d, "you made it back.", 90, typeJob, function () {});
     }, 1500);
   }
   if (t > 38000 && el("endText")) el("endText").style.opacity = 0;

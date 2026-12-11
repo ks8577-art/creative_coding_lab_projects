@@ -6,7 +6,7 @@ let video;
 let modelReady = false;
 let faceBusy = false;     // true while a detection is running
 let faceFound = false;
-let emotion = "neutral";  // "neutral" or the strongest emotion above 0.6
+let emotion = "neutral";  // "neutral" or the strongest emotion above 0.75
 let expressions = null;   // the 7 raw scores
 
 function setupFace() {
@@ -57,7 +57,7 @@ async function updateFace() {
 function readEmotion(expr) {
   let names = ["happy", "angry", "sad", "disgusted", "surprised", "fearful"];
   let best = "neutral";
-  let bestScore = 0.5;
+  let bestScore = 0.75; // how sure it has to be. higher = less sensitive
   for (let i = 0; i < names.length; i++) {
     if (expr[names[i]] > bestScore) {
       best = names[i];
@@ -67,7 +67,7 @@ function readEmotion(expr) {
   return best;
 }
 
-// true when the player is showing any emotion
+// true when the player is showing any emotion, even a quick flicker
 function showingEmotion() {
   return modelReady && faceFound && emotion !== "neutral";
 }

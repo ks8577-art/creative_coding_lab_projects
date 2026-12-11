@@ -1,9 +1,20 @@
 // story text used by the game and by file.html
 // edit anything in here to change the story
 
+// test briefing, shown after [ begin test jump ] and before the opening
+const BRIEFING = [
+  "TEMPORAL RETURN SYSTEM // TEST BRIEFING",
+  "volunteer: 01",
+  "The Temporal Return System is a time machine. It has never carried a person before.",
+  "Today it will send you exactly 1000 years into the future. You will stay for ten minutes. Then the system will bring you back automatically.",
+  "You don't need to do anything there. Don't touch anything. Don't talk to anyone.",
+  "Your webcam stays on during the test so the lab can monitor you.",
+  "If something goes wrong, the system will guide you."
+];
+
 // opening typed out before the name screen
 const OPENING = [
-  "DECEMBER 8, 2026. 04:12.",
+  "[now]",  // replaced with the real date and time when the game runs
   "TEMPORAL RETURN SYSTEM. TEST JUMP 01.",
   "destination: +1000 years.",
   "return: automatic. ten minutes.",
@@ -54,9 +65,9 @@ const FILES = {
     blocks: [
       { type: "img", src: "assets/logo.svg", caption: "", small: true },
       { type: "p", text: "Today NikoGaia introduces Neural Link, the first implant that lets you live at the speed of thought." },
-      { type: "p", text: "Pay with a thought. Never forget a name. Feel better whenever you want. Neural Link sits quietly behind the ear and learns who you are." },
+      { type: "p", text: "Neural Link sits quietly behind the ear and learns who you are." },
       { type: "p", text: "Neural Link is voluntary, safe, and free for the first ten million users." },
-      { type: "p", text: "\"We are not changing people. We are finishing them.\" — the Founder" },
+      { type: "p", text: "\"Imagine never having to decide anything alone again.\" — the Founder" },
       { type: "stamp", text: "PUBLIC" }
     ]
   },
@@ -84,7 +95,7 @@ const FILES = {
       { type: "subject", img: "assets/face1.jpg", name: "SUBJECT 002", status: "RECONDITIONED",
         text: "Age 24. Volunteered for payment. Body rejected the spinal lattice. Subject tried to remove the implant herself on day 6. Implant replaced. Restraints added. Subject no longer tries." },
       { type: "subject", img: "assets/face8.jpg", name: "SUBJECT 003", status: "LOST",
-        text: "Age 31. Fear response removed successfully. On day 3 the subject walked into the street without looking. No hesitation was observed. Note: fear is useful. Keep a little of it." },
+        text: "Age 31. Fear response removed successfully. On day 3 the subject walked into the street without looking. No hesitation was observed. Note: fear is useful." },
       { type: "subject", img: "assets/face5.jpg", name: "SUBJECT 004", status: "IN STORAGE",
         text: "Age 19. First complete conversion. Her family was told she moved abroad. She is in storage room C. She still turns her head when someone says her name." },
       { type: "stamp", text: "CLASSIFIED" }
@@ -245,9 +256,5 @@ const FUTURE_SELF = [
   "it was always you reading these.",
   "I sent you here. I remember being sent.",
   "the cells. the war. the chips. it all starts with you.",
-  "go back. don't build it.",
   "they know where you are now."
 ];
-
-// shown under "you made it back." in the true ending
-const TRUE_END_LINE = "don't build it.";
